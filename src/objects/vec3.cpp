@@ -99,18 +99,18 @@ vec3 operator/(vec3 v, double t) {
 
 // vec3 utility functions
 double dot(const vec3& u, const vec3& v) {
-  // TODO: Write the dot product function
-  return 0.0;
+  return u.x() * v.x() + u.y() * v.y() + u.z() * v.z();
 }
 
 vec3 cross(const vec3& u, const vec3& v) {
-  // TODO: Write the cross product function
-  return vec3(0, 0, 0);
+    double i = u.y() * v.z() - v.y() * u.z();
+    double j = v.x() * u.z() - u.x() * v.z();
+    double k = u.x() * v.y() - v.x() * u.y();
+  return vec3(i, j, k);
 }
 
 vec3 unit_vector(vec3 v) {
-  // TODO: Write the unit vector function
-  return vec3(0, 0, 0);
+    return v / sqrt(dot(v, v));
 }
 
 vec3 random_unit_vector() {

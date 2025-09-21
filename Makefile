@@ -7,8 +7,8 @@ build:
 	cmake --build build
 
 run: build
-	@mkdir -p images
-	./build/raytracing
+	cmake -E make_directory images
+	./build/Debug/raytracing.exe
 
 clean:
 	rm -rf build

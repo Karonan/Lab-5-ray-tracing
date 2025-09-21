@@ -9,7 +9,10 @@ public:
 
   vec3(): e{0, 0, 0} {}
   vec3(double _e0, double _e1, double _e2): e{_e0, _e1, _e2} {}
-
+    // Add this operator== to the vec3 class
+    bool operator==(const vec3& other) const {
+        return e[0] == other.e[0] && e[1] == other.e[1] && e[2] == other.e[2];
+    }
   double x() const;
   double y() const;
   double z() const;

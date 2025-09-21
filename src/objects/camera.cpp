@@ -20,7 +20,7 @@ void camera::render(const hittable& world) {
 
   file_out << "P3\n";
   file_out << image_width << " " << image_height << "\n" << 255 << "\n";
-
+    
   int total_pixels = image_width * image_height;
   progress_bar progress(total_pixels);
 
@@ -34,7 +34,7 @@ void camera::render(const hittable& world) {
 
       pixel_color = get_color_byte(pixel_samples_scale * pixel_color);
       file_out << pixel_color.x() << " " << pixel_color.y() << " " << pixel_color.z() << "\n";
-
+      
       progress.update();
     }
   }
@@ -44,11 +44,10 @@ void camera::initialize() {
   image_height = std::max(1, static_cast<int>(image_width / aspect_ratio));
   pixel_samples_scale = 1.0 / samples_per_pixel;
 
-  // TODO: Initialize the camera parameters
-  double theta = 0.0;
-  double h = 0.0;
-  double viewport_height = 0.0;
-  double viewport_width = 0.0;
+  double theta = v_fov * PI / 180.0;
+  double h = tan(theta / 2);
+  double viewport_height = 2 * h;
+  double viewport_width = viewport_height * aspect_ratio;
 
   vec3 w = unit_vector(look_from - look_at);
   vec3 u = unit_vector(cross(v_up, w));
@@ -78,7 +77,29 @@ vec3 camera::sample_square() const {
 }
 
 color camera::get_ray_color(const ray& r, int depth, const hittable& world) const {
-  // TODO: Write the ray color function with recursion for ray bouncing
+    vec3 unit_dir = unit_vector(r.direction());
+    double t = 0.5 * (unit_dir.y() + 1.0);
+    if(depth <= 0) {
+        return color(1,1,1);
+	}
+	hit_record rec;
+    if (world.hit(r, interval(0.001, INF), rec)) {
+        ray scattered;
+        color attenuation;
 
-  return color(0, 0, 0);
+        if (rec.mat->scatter(r, rec, attenuation, scattered)) {
+            return attenuation * get_ray_color(scattered, depth - 1, world);
+        }
+        else {
+            return color(1, 1, 1);
+        }
+        /*return 0.5 * color(
+            rec.normal.x() + 1.0,
+            rec.normal.y() + 1.0,
+            rec.normal.z() + 1.0
+        );*/
+    }
+    else {
+        return (1 - t) * color(1, 1, 1) + t * color(0.5, 0.7, 1);
+    }
 }
